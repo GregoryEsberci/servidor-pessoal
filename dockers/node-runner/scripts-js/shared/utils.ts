@@ -20,8 +20,17 @@ export const isFile = async (path: PathLike) =>
 export const isDirectory = async (path: PathLike) =>
 	existsSync(path) && (await fs.lstat(path)).isDirectory();
 
-export const isSymbolicLink = async (path: PathLike) =>
-	existsSync(path) && (await fs.lstat(path)).isSymbolicLink();
+export const isSymbolicLink = async (path: PathLike) => {
+    try {
+      return (await fs.lstat(path)).isSymbolicLink()
+    } catch (error) {
+      // tratativa pra symlinks quebrados
+      // https://github.com/nodejs/node/issues/14025#issuecomment-599260487
+      if (!existsSync(path)) return false;
+
+      throw error
+    }
+  };
 
 export const isVideo = async (path: string) => {
 	const fileType = await fileTypeFromFile(path);

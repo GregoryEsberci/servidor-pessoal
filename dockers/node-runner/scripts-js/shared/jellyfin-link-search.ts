@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 export interface SymlinkInfo {
-	realPath: string;
+	realPath?: string;
 	linkPath: string;
 }
 
@@ -26,7 +26,7 @@ export const jellyfinLinkSearch = async (searchPath: string) => {
 
 	const promises = allLinks.map(async (file) => {
 		const linkPath = path.join(file.parentPath, file.name);
-		const realPath = await fs.realpath(linkPath);
+		const realPath = await fs.realpath(linkPath).catch(() => undefined);
 
 		if (realPath === searchPath) {
 			result.push({ realPath, linkPath });

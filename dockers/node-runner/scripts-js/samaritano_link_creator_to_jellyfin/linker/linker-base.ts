@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { Torrent } from '../../shared/apis/qbittorrent-api.js';
@@ -43,7 +44,7 @@ export class LinkerBase {
 	}
 
 	protected async createVideoSymlink(source: string, target: string) {
-		console.log(`[createVideoSymlink] source: "${source}" target: "${target}"`);
+		console.log(`[createVideoSymlink] source: "${source}" target: "${target}"\n`);
 
 		if (!(await isFile(source))) {
 			throw new Error(
@@ -65,12 +66,18 @@ export class LinkerBase {
 			throw new Error(`Falha criar o link, source já está linkado em ${paths}`);
 		}
 
-		if (
-			(await isSymbolicLink(target)) &&
-			(await fs.realpath(target)) === source
-		) {
+    const targetExists = existsSync(target);
+    const targetIsSymlink = await isSymbolicLink(target);
+    const targetRealpath = await fs.realpath(target).catch(() => undefined)
+
+		if (targetIsSymlink && targetRealpath === source) {
 			console.log(`Link "${target}" já criado, ignorado`);
 			return;
+		}
+
+    if (targetIsSymlink && !targetExists) {
+			console.log(`Link existente quebrado, removendo`);
+      await fs.unlink(target)
 		}
 
 		await fs.mkdir(path.dirname(target), { recursive: true });

@@ -64,6 +64,9 @@ export class SeasonLinker extends LinkerBase {
 			const videoName = path.basename(videoPath);
 			const episode = this.extractSeasonEpisodeInfo(videoName)?.episode;
 
+			// Por hora sl como organizar nas pastas do jellyfin as OVAs então so vou ignorar :D
+			if (this.isOva(videoName)) return;
+
 			if (typeof episode !== 'number') {
 				throw new Error(
 					`Não foi possível extrair o episodio do "${videoName}"`,
@@ -119,6 +122,10 @@ export class SeasonLinker extends LinkerBase {
 		if (Number.isFinite(season) && Number.isFinite(episode)) {
 			return { season, episode };
 		}
+	}
+
+	private isOva(filesName: string) {
+		return /S([0-9]+)-OVA/.test(filesName);
 	}
 
 	// Não precisaria dessa desgraça se o UNIT3D simplesmente retornasse o session_number
